@@ -249,3 +249,13 @@ test('junta el mismo producto de distintas tiendas aunque el nombre esté escrit
   assert.deepStrictEqual(aceite.ofertas.map((o) => o.sitio), ['masonline', 'laanonima']);
   assert.strictEqual(grupos.length, 5);
 });
+
+test('reconoce el talle de los pañales en el nombre', () => {
+  const { talleDePanal } = require('../lib/comparar');
+  assert.strictEqual(talleDePanal('PANAL HUGGIES CLASSIC M X 64'), 'M');
+  assert.strictEqual(talleDePanal('Pañales Pampers Premium Care Gde 44u'), 'G');
+  assert.strictEqual(talleDePanal('Pañales Pampers Deluxe Protection RN + x 36 un'), 'RN+');
+  assert.strictEqual(talleDePanal('Pañal Pampers Deluxe Prot Recién Nacido x 36 un'), 'RN');
+  assert.strictEqual(talleDePanal('Pañales Huggies Classic Maxi Protect Talle Xxg 48u'), 'XXG');
+  assert.strictEqual(talleDePanal('Pañales Pampers Premium Care Peq 36u'), 'P');
+});
