@@ -94,6 +94,10 @@ La app necesita un servidor: el navegador del celular no puede consultar directa
 4. Vercel entrega una dirección del tipo `https://farmacomparador-xxxx.vercel.app`.
 5. Abrirla en el celular y, desde el menú del navegador, elegir **Agregar a pantalla de inicio**. Queda con ícono propio, como una app.
 
+### Publicación automática
+
+Vercel publica en producción cada cambio que se sube a la rama `claude/price-comparison-app-y99cag` (Settings → Environments → Production → Branch Tracking). Antes de subir un cambio hay que correr `npm test`. Si algo sale mal, en Vercel → Deployments se puede volver a la versión anterior con **Instant Rollback**.
+
 ## Organización del código
 
 - `public/index.html`: la pantalla que se ve en el celular.
