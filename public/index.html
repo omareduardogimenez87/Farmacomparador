@@ -83,6 +83,8 @@
   .comparar-ml { display: inline-block; margin-top: 8px; padding: 6px 10px; border-radius: 999px; font-size: .82rem; font-weight: 600;
     background: #fff159; color: #2d3277; text-decoration: none; }
   .enlace-ml small { display: block; font-weight: 400; font-size: .78rem; }
+  .ahorro-insignia { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: var(--ahorro-fondo); color: var(--ahorro); }
+  .ahorro-lista { margin: 4px 0 0; padding: 10px 12px; border-radius: 12px; font-weight: 700; background: var(--ahorro-fondo); color: var(--ahorro); text-align: center; }
   .rinde { display: block; margin-top: 4px; font-size: .82rem; font-weight: 600; color: var(--ahorro); }
   .oferta {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -367,12 +369,18 @@
       const total = nombres[u] ? `${cantidad} ${u}` : `${cantidad} ${grupo.medida.total === 1 ? u : plurales[u] || u}`;
       titulos.append(crear('span', 'rinde', `Rinde: ${pesos2.format(grupo.precioPorMedida)} por ${nombres[u] || u}${hojas} · trae ${total}`));
     }
-    cabecera.append(titulos);
-    caja.append(cabecera);
-
     // Precio por unidad que realmente se paga, contando promos como "llevando 2".
     const final = (oferta) => oferta.precioFinal || oferta.precio;
     const conStock = grupo.ofertas.filter((oferta) => oferta.stock);
+    // Ahorro frente a la tienda más cara que lo tiene en stock.
+    const masCara = conStock.length > 1 ? conStock[conStock.length - 1] : null;
+    const ahorroUnidad = masCara ? final(masCara) - final(conStock[0]) : 0;
+    if (ahorroUnidad > 0) {
+      const pct = Math.round((ahorroUnidad / final(masCara)) * 100);
+      titulos.append(crear('span', 'ahorro-insignia', `💰 Ahorrás ${pesos.format(ahorroUnidad)} (${pct}%)`));
+    }
+    cabecera.append(titulos);
+    caja.append(cabecera);
     grupo.ofertas.forEach((oferta, i) => {
       const esMejor = oferta.stock && i === 0 && conStock.length > 1 && final(conStock[1]) > final(oferta);
       const fila = crear('div', 'oferta' + (esMejor ? ' mejor' : '') + (oferta.stock ? '' : ' agotado'));
@@ -414,7 +422,8 @@
       if (diferencia > 0) {
         const porcentaje = Math.round((diferencia / final(conStock[conStock.length - 1])) * 100);
         const como = promoMejor ? ` llevando ${promoMejor.unidades}` : '';
-        caja.append(crear('p', 'ahorro', `Ahorrás ${pesos.format(diferencia)} por unidad (${porcentaje}%) comprando en ${nombres[mejor.sitio]}${como}.`));
+        const cara = conStock[conStock.length - 1];
+        caja.append(crear('p', 'ahorro', `💰 Ahorrás ${pesos.format(diferencia)} por unidad (${porcentaje}%) comprando en ${nombres[mejor.sitio]}${como} en vez de ${nombres[cara.sitio] || cara.sitio}, la más cara (${pesos.format(final(cara))}).`));
       } else {
         caja.append(crear('p', 'ahorro', 'Mismo precio en todas las tiendas que lo tienen.'));
       }
@@ -492,6 +501,13 @@
     return item.cantidad * item.precio;
   }
 
+  // Precio por unidad en la tienda más cara que tiene el producto: sirve para
+  // calcular en "Mi lista" cuánto se ahorra.
+  function precioMasCaro(grupo) {
+    const precios = grupo.ofertas.filter((o) => o.stock).map((o) => o.precioFinal || o.precio);
+    return precios.length > 1 ? Math.max(...precios) : 0;
+  }
+
   function botonAgregar(oferta, grupo, nombresTiendas) {
     const boton = crear('button', 'agregar');
     boton.type = 'button';
@@ -512,6 +528,7 @@
           precio: oferta.precio, promo, cantidad: promo ? promo.unidades : 1,
           sku: oferta.sku || '', vendedor: oferta.vendedor || '1', idTienda: oferta.idTienda || '',
           tienda: nombresTiendas[oferta.sitio] || oferta.sitio,
+          precioMasCaro: precioMasCaro(grupo),
         });
       }
       guardarLista();
@@ -550,6 +567,7 @@
       porTienda.get(item.sitio).push(item);
     }
     let totalGeneral = 0;
+    let ahorroGeneral = 0;
     for (const [sitio, items] of porTienda) {
       const caja = crear('section', 'lista-tienda');
       const titulo = crear('h2');
@@ -574,6 +592,8 @@
         cantidad.append(menos, crear('span', null, String(item.cantidad)), mas);
         const monto = subtotal(item);
         total += monto;
+        // Lo que costaría lo mismo en la tienda más cara que lo tiene.
+        if (item.precioMasCaro) ahorroGeneral += Math.max(0, item.precioMasCaro * item.cantidad - monto);
         fila.append(nombre, cantidad, crear('span', 'subtotal', pesos.format(monto)));
         caja.append(fila);
         if (item.promo && item.cantidad < item.promo.unidades) {
@@ -598,6 +618,10 @@
     }
     if (lista.length) {
       contenido.push(crear('p', 'total-lista', `Total estimado: ${pesos.format(totalGeneral)}`));
+      if (ahorroGeneral > 0) {
+        const pct = Math.round((ahorroGeneral / (totalGeneral + ahorroGeneral)) * 100);
+        contenido.push(crear('p', 'ahorro-lista', `💰 Ahorrás ${pesos.format(ahorroGeneral)} (${pct}%) frente a comprar todo en la tienda más cara de cada producto`));
+      }
       const vaciar = crear('button', 'vaciar', 'Vaciar la lista');
       vaciar.type = 'button';
       vaciar.addEventListener('click', () => {
