@@ -85,6 +85,8 @@
   .enlace-ml small { display: block; font-weight: 400; font-size: .78rem; }
   .ahorro-insignia { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: .8rem; font-weight: 700; background: var(--ahorro-fondo); color: var(--ahorro); }
   .ahorro-lista { margin: 4px 0 0; padding: 10px 12px; border-radius: 12px; font-weight: 700; background: var(--ahorro-fondo); color: var(--ahorro); text-align: center; }
+  .vigencia { margin: 4px 0 0; font-size: .85rem; color: var(--suave); }
+  .vigencia.pronto { color: #b54708; font-weight: 700; }
   .rinde { display: block; margin-top: 4px; font-size: .82rem; font-weight: 600; color: var(--ahorro); }
   .oferta {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -962,6 +964,18 @@
     const cabecera = crear('div', 'promo-tienda');
     cabecera.append(logo(tienda.id), tienda.nombre);
     caja.append(cabecera, crear('h3', null, promo.titulo), crear('p', 'dias', textoDias(promo.dias)));
+    // Hasta cuándo vale, si la tienda lo dice. Los últimos 3 días se destacan.
+    if (promo.hasta) {
+      const quedan = promo.diasQueQuedan;
+      const pronto = quedan >= 0 && quedan <= 3;
+      const texto = quedan === 0 ? `⏳ ¡Vence hoy! (${promo.hasta})`
+        : quedan === 1 ? `⏳ ¡Vence mañana! (${promo.hasta})`
+        : pronto ? `⏳ Últimos días: vale hasta el ${promo.hasta}`
+        : `📅 Vale hasta el ${promo.hasta}`;
+      caja.append(crear('p', 'vigencia' + (pronto ? ' pronto' : ''), texto));
+    } else {
+      caja.append(crear('p', 'vigencia', '📅 La tienda no informa fecha de fin'));
+    }
     if (promo.detalle && promo.detalle !== promo.titulo) {
       const mas = crear('details');
       mas.append(crear('summary', null, 'Condiciones'), crear('p', null, promo.detalle));

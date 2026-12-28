@@ -65,3 +65,11 @@ test('oculta las promos cuya vigencia ya terminó', () => {
   assert.strictEqual(vencida({ detalle: 'Válido 01/05 al 31/12/2026' }, 20261231), false);
   assert.strictEqual(vencida({ detalle: 'Todos los jueves' }, 20261228), false);
 });
+
+test('lee hasta cuándo vale cada promo', () => {
+  const { finDeVigencia, vencida } = require('../lib/promos');
+  assert.strictEqual(finDeVigencia({ detalle: 'Desde 02/12/2026 hasta 05/01/2027' }), 20270105);
+  assert.strictEqual(finDeVigencia({ detalle: 'Válido exclusivamente los días 21 y 31/12/26.' }), 20261231);
+  assert.strictEqual(finDeVigencia({ detalle: 'Todos los martes 20% de descuento' }), null);
+  assert.strictEqual(vencida({ titulo: 'Promo Danone', detalle: 'Desde 02/11/2026 hasta 30/11/2026' }, 20261228), true);
+});
