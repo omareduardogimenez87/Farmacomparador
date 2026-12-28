@@ -11,6 +11,9 @@ test('calcula cuánto trae cada producto para comparar lo que rinde', () => {
   assert.deepStrictEqual(medidaTotal('Shampoo Dove 400 ml'), { unidad: 'l', total: 0.4, hojas: 1 });
   assert.deepStrictEqual(medidaTotal('Yerba Playadito 500 g'), { unidad: 'kg', total: 0.5, hojas: 1 });
   assert.deepStrictEqual(medidaTotal('Ibuprofeno 400 x 10 comprimidos'), { unidad: 'comprimido', total: 10, hojas: 1 });
+  assert.deepStrictEqual(medidaTotal('Ibuprofeno Fabogesic Plus x 400 mg x 10 Cáps'), { unidad: 'cápsula', total: 10, hojas: 1 });
+  assert.deepStrictEqual(medidaTotal('Ibuprofeno 400 x 20 Comp'), { unidad: 'comprimido', total: 20, hojas: 1 });
+  assert.strictEqual(medidaTotal('IBUPIRAC 600 CAPSULA BLANDA'), null);
   // Rollos de cocina: por paño.
   assert.deepStrictEqual(medidaTotal('Rollo De Cocina Sol Mayor 40 Paños 3 U'), { unidad: 'paño', total: 120, hojas: 1 });
   assert.deepStrictEqual(medidaTotal('Rollo Cocina Best 3 x 50 paños x 3 un.'), { unidad: 'paño', total: 150, hojas: 1 });

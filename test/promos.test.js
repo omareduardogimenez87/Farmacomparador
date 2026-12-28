@@ -57,3 +57,11 @@ test('reconoce promos por cantidad en los nombres de colecciones', () => {
   assert.strictEqual(unidadesDePromo('Últimas oportunidades'), 0);
   assert.strictEqual(unidadesDePromo('Pack 6x4 cm'), 0);
 });
+
+test('oculta las promos cuya vigencia ya terminó', () => {
+  const { vencida } = require('../lib/promos');
+  assert.strictEqual(vencida({ detalle: 'Vigencia: 22/12/2026 al 23/12/2026. TIENDA ON LINE' }, 20261228), true);
+  assert.strictEqual(vencida({ detalle: 'Válido 01/10 al 31/03/27. Días: Jueves' }, 20261228), false);
+  assert.strictEqual(vencida({ detalle: 'Válido 01/05 al 31/12/2026' }, 20261231), false);
+  assert.strictEqual(vencida({ detalle: 'Todos los jueves' }, 20261228), false);
+});
