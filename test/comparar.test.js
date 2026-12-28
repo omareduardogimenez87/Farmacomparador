@@ -227,3 +227,25 @@ test('no pregunta cuando hay pocos resultados', async () => {
   const r = await comparar('leche entera', [sitio('a', [producto('a', 'Leche Entera 1 L', '', 1000)])]);
   assert.deepStrictEqual(r.preguntas, []);
 });
+
+test('no compara por metro el cable de una zapatilla eléctrica', () => {
+  const { medidaTotal } = require('../lib/comparar');
+  assert.strictEqual(medidaTotal('Zapatilla Berelec 4 Tomas 1m Negro'), null);
+  assert.deepStrictEqual(medidaTotal('Papel Higiénico Felpita Hoja Simple 30 M 4 U'), { unidad: 'm', total: 120, hojas: 1 });
+});
+
+test('junta el mismo producto de distintas tiendas aunque el nombre esté escrito distinto', () => {
+  const { agrupar } = require('../lib/comparar');
+  const p = (sitio, nombre, precio) => ({ sitio, nombre, precio, stock: true, url: `https://${sitio}/${precio}`, relevancia: 2 });
+  const grupos = agrupar([
+    p('masonline', 'Aceite De Girasol Cañuelas 1.5 L', 5591),
+    p('laanonima', 'Aceite de Girasol Cañuelas x 1,5 Lt.', 5800),
+    p('farmacity', 'Ibu 400 Ibuprofeno 400 mg x 10 comp', 3640),
+    p('laesquina', 'Ibu 600 Ibuprofeno 600 Mg x 10 Comp', 3000),
+    p('vea', 'Leche En Polvo Entera 0 Lactosa X 400 Grs Purisima', 9000),
+    p('laanonima', 'Leche en Polvo Entera Purísima x 400 g.', 8000),
+  ]);
+  const aceite = grupos.find((g) => /aceite/i.test(g.nombre));
+  assert.deepStrictEqual(aceite.ofertas.map((o) => o.sitio), ['masonline', 'laanonima']);
+  assert.strictEqual(grupos.length, 5);
+});
