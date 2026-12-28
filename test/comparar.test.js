@@ -259,3 +259,11 @@ test('reconoce el talle de los pañales en el nombre', () => {
   assert.strictEqual(talleDePanal('Pañales Huggies Classic Maxi Protect Talle Xxg 48u'), 'XXG');
   assert.strictEqual(talleDePanal('Pañales Pampers Premium Care Peq 36u'), 'P');
 });
+
+test('reconoce la dosis de los medicamentos', () => {
+  const { dosisDe } = require('../lib/comparar');
+  assert.strictEqual(dosisDe('Ibuprofeno 400 x 20 Comp'), 400);
+  assert.strictEqual(dosisDe('Genomma Ibu 600 Ibuprofeno 600 Mg x 10 Comp'), 600);
+  assert.strictEqual(dosisDe('Paracetamol Lazar Paracetamol 1 g x 30 Comp'), 1000);
+  assert.strictEqual(dosisDe('Pañales x 100 un'), null);
+});
