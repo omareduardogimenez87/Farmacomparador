@@ -267,3 +267,16 @@ test('reconoce la dosis de los medicamentos', () => {
   assert.strictEqual(dosisDe('Paracetamol Lazar Paracetamol 1 g x 30 Comp'), 1000);
   assert.strictEqual(dosisDe('Pañales x 100 un'), null);
 });
+
+test('pregunta si los pañales son para bebé, niños o adulto', async () => {
+  const { sugerirPreguntas } = require('../lib/comparar');
+  const p = (nombre) => ({ nombre, sitio: 'x', url: 'https://x/p' });
+  const productos = [
+    'Pañales Huggies Classic M x 64', 'Pañales Pampers Premium Care G 72u', 'Pañales Babysec Talle P 30u',
+    'Pañal Tena Slip M x 21 un', 'Pañal Comodin Anatomico Adulto Grande 16 Unidades', 'Pañal Comodin Anatomico Juvenil Chico 10 Unidades',
+    'Huggies Little Swimmers Pañales Traje De Baño M 11 unidades', 'Pañales Huggies Natural Care P x 50',
+  ].map(p);
+  const [primera] = sugerirPreguntas(['panales'], productos, null);
+  assert.strictEqual(primera.pregunta, '¿Para quién son los pañales?');
+  assert.deepStrictEqual(primera.opciones.map((o) => o.texto), ['Bebé', 'Niños', 'Adulto']);
+});
